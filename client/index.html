@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎯 Color Clash - Multiplayer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Giriş Ekranı -->
+  <div id="loginScreen" class="screen">
+    <div class="login-container">
+      <h1>🎯 COLOR CLASH</h1>
+      <p class="subtitle">Real-time Multiplayer Color Battle!</p>
+      
+      <div class="game-info">
+        <h3>🎮 Nasıl Oynanır?</h3>
+        <ul>
+          <li>🟢 Aynı renkteki küçük topları yiyerek büyü!</li>
+          <li>🔴 Farklı renkteki büyük toplardan kaç!</li>
+          <li>⌨️ <strong>WASD</strong> ile hareket et</li>
+          <li>🖱️ <strong>MOUSE</strong> ile de kontrol edebilirsin!</li>
+          <li>💣 <strong>SPACE</strong> veya <strong>SAĞ TIK</strong> ile bomba at</li>
+          <li>🎨 Renkleri karıştırarak yeni renkler elde et!</li>
+          <li>⚡ Power-up'ları topla!</li>
+        </ul>
+      </div>
+
+      <!-- Skin Seçimi -->
+      <div class="skin-selector">
+        <h3>🎨 Skin Seç:</h3>
+        <div class="skins">
+          <div class="skin-option selected" data-skin="default">
+            <div class="skin-preview default">⚪</div>
+            <span>Default</span>
+          </div>
+          <div class="skin-option" data-skin="star">
+            <div class="skin-preview star">⭐</div>
+            <span>Star</span>
+          </div>
+          <div class="skin-option" data-skin="heart">
+            <div class="skin-preview heart">❤️</div>
+            <span>Heart</span>
+          </div>
+          <div class="skin-option" data-skin="fire">
+            <div class="skin-preview fire">🔥</div>
+            <span>Fire</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Oyun Modu Seçimi -->
+      <div class="mode-selector">
+        <h3>🎮 Oyun Modu:</h3>
+        <div class="modes">
+          <div class="mode-option selected" data-mode="classic">
+            <div class="mode-icon">🎯</div>
+            <div class="mode-name">Classic</div>
+            <div class="mode-desc">Serbest oyun</div>
+          </div>
+          <div class="mode-option" data-mode="practice">
+            <div class="mode-icon">🤖</div>
+            <div class="mode-name">Practice</div>
+            <div class="mode-desc">AI botlarla</div>
+          </div>
+          <div class="mode-option" data-mode="team">
+            <div class="mode-icon">👥</div>
+            <div class="mode-name">Team Battle</div>
+            <div class="mode-desc">2 takım savaşı</div>
+          </div>
+          <div class="mode-option" data-mode="ctf">
+            <div class="mode-icon">🚩</div>
+            <div class="mode-name">Capture Flag</div>
+            <div class="mode-desc">Bayrak kapmaca</div>
+          </div>
+          <div class="mode-option" data-mode="ranked">
+            <div class="mode-icon">🏆</div>
+            <div class="mode-name">Ranked</div>
+            <div class="mode-desc">Turnuva modu</div>
+          </div>
+        </div>
+      </div>
+
+      <input 
+        type="text" 
+        id="nicknameInput" 
+        placeholder="İsminizi girin..."
+        maxlength="12"
+        autocomplete="off"
+      >
+      <button id="playButton" class="play-btn">OYUNA BAŞLA! 🚀</button>
+      
+      <div class="player-count">
+        <span id="onlineCount">0</span> oyuncu online
+      </div>
+    </div>
+  </div>
+
+  <!-- Oyun Ekranı -->
+  <div id="gameScreen" class="screen hidden">
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-left">
+        <div class="player-info">
+          <span id="playerNickname">Player</span>
+          <div class="player-color-badge" id="playerColorBadge"></div>
+        </div>
+        <div id="teamInfo" class="team-info hidden">
+          <span id="teamName">Team</span>
+        </div>
+        <div id="rankedInfo" class="ranked-info hidden">
+          <div>🏆 ELO: <span id="playerElo">1000</span></div>
+          <div>📊 Rank: <span id="playerRank">Bronze</span></div>
+        </div>
+        <div class="control-mode" id="controlMode">⌨️ Klavye</div>
+        <div class="score">Score: <span id="playerScore">0</span></div>
+        <div class="size">Size: <span id="playerSize">20</span></div>
+        <div class="level">Level: <span id="playerLevel">1</span></div>
+        <div class="xp-bar">
+          <div class="xp-fill" id="xpFill"></div>
+          <span class="xp-text" id="xpText">0/100 XP</span>
+        </div>
+        <div class="stats">
+          <div>🎯 Kills: <span id="playerKills">0</span></div>
+          <div>💀 Deaths: <span id="playerDeaths">0</span></div>
+        </div>
+        
+        <!-- TOP 5 Leaderboard -->
+        <div class="leaderboard" id="leaderboard-container">
+          <h3>🏆 TOP 5</h3>
+          <div id="leaderboardList"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="powerup-status">
+          <div id="shieldStatus" class="powerup-indicator hidden">
+            🛡️ Kalkan Aktif!
+          </div>
+          <div id="speedStatus" class="powerup-indicator hidden">
+            ⚡ Hız Boost!
+          </div>
+          <div id="kingStatus" class="powerup-indicator hidden king-indicator">
+            👑 KRAL!
+          </div>
+        </div>
+        
+        <!-- Mini Map -->
+        <div class="minimap-container">
+          <h4>🗺️ Harita</h4>
+          <canvas id="minimap" width="120" height="120"></canvas>
+        </div>
+        
+        <div class="bomb-cooldown">
+          <div class="cooldown-label">💣 Bomb</div>
+          <div class="cooldown-bar">
+            <div id="cooldownFill" class="cooldown-fill"></div>
+          </div>
+          <div id="cooldownText" class="cooldown-text">READY</div>
+        </div>
+        <div class="controls">
+          <div><strong>⌨️ Klavye Kontrolleri:</strong></div>
+          <div>🎮 WASD - Hareket</div>
+          <div>💣 SPACE - Bomba</div>
+          <div style="margin-top: 10px;"><strong>🖱️ Mouse Kontrolleri:</strong></div>
+          <div>👆 SOL TIK + SÜRÜKLE - Hareket</div>
+          <div>💣 SAĞ TIK - Bomba</div>
+          <div style="margin-top: 10px;"><strong>📦 Power-ups:</strong></div>
+          <div>⚡ Sarı - Hız Boost</div>
+          <div>🛡️ Mavi - Kalkan</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="gameCanvas"></canvas>
+    
+    <!-- Mobile Touch Controls -->
+    <div id="mobileControls" class="mobile-controls hidden">
+      <div id="joystick" class="joystick">
+        <div class="joystick-base"></div>
+        <div class="joystick-stick"></div>
+      </div>
+      <button id="mobileBombBtn" class="mobile-bomb-btn">💣</button>
+    </div>
+    
+    <!-- Chat Sistemi -->
+    <div id="chatContainer" class="chat-container">
+      <div id="chatMessages" class="chat-messages"></div>
+      <div class="chat-input-container">
+        <input 
+          type="text" 
+          id="chatInput" 
+          class="chat-input" 
+          placeholder="Mesaj yaz... (Enter)" 
+          maxlength="100"
+          autocomplete="off"
+        >
+      </div>
+    </div>
+    
+    <!-- Görevler -->
+    <div id="questContainer" class="quest-container">
+      <h4>🎯 Görevler</h4>
+      <div id="questList"></div>
+    </div>
+    
+    <!-- Bildirimler -->
+    <div id="notifications" class="notifications"></div>
+  </div>
+
+  <!-- Socket.io -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
